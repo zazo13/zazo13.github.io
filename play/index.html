@@ -582,5 +582,76 @@
 })();
 </script>
 
+<script>
+(function(){
+  if (window.__astraSyncStarted) return;
+  window.__astraSyncStarted = true;
+
+  // Sag ustte diger oyuncularin canli koordinatini gosteren mini HUD
+  const hud = document.createElement("div");
+  hud.style.cssText = "position:fixed;top:10px;right:10px;z-index:99999;background:rgba(0,0,0,0.75);color:#0f0;font:12px monospace;padding:8px 10px;border-radius:6px;pointer-events:none;";
+  hud.textContent = "ASTRA SYNC: bekleniyor...";
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(hud));
+
+  const others = {};
+  let lastPos = { x: 0, y: 0, z: 0, yaw: 0 };
+  let lastSend = 0;
+
+  // WebGL uniformMatrix4fv kancasi ile kamera pozisyonu yakalama
+  function hookGL() {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return setTimeout(hookGL, 500);
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!gl || gl.__astraHooked) return;
+    gl.__astraHooked = true;
+
+    const orig = gl.uniformMatrix4fv.bind(gl);
+    gl.uniformMatrix4fv = function(loc, transp, val) {
+      if (val && val.length === 16) {
+        // Sadece makul kamera/view matrisi degerlerini al (sifir olmayan ve cok buyuk olmayan)
+        const x = val[12], y = val[13], z = val[14];
+        if (Math.abs(x) < 2000 && Math.abs(y) < 500 && Math.abs(z) < 2000 && (x !== 0 || z !== 0)) {
+          const yaw = Math.atan2(val[8], val[10]);
+          lastPos = { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), yaw: +yaw.toFixed(2) };
+        }
+      }
+      return orig(loc, transp, val);
+    };
+  }
+  hookGL();
+
+  // Saniyede 15 kez Render sunucusuna state gonder
+  setInterval(() => {
+    const ws = window.__astraWS;
+    if (!ws || ws.readyState !== 1) return;
+
+    // Gelen mesajlari bir kez dinlemeye al
+    if (!ws.__syncListenerAttached) {
+      ws.__syncListenerAttached = true;
+      ws.addEventListener("message", (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.t === "state" && msg.from) {
+            others[msg.from] = msg;
+          }
+        } catch {}
+      });
+    }
+
+    const now = performance.now();
+    if (now - lastSend > 66) {
+      lastSend = now;
+      ws.send(JSON.stringify({ t: "state", x: lastPos.x, y: lastPos.y, z: lastPos.z, yaw: lastPos.yaw }));
+    }
+
+    const keys = Object.keys(others);
+    hud.innerHTML =
+      "SEN: " + lastPos.x + ", " + lastPos.y + ", " + lastPos.z + "<br>" +
+      "DIGER (" + keys.length + "): " +
+      (keys.length ? keys.map(k => k + " [" + others[k].x + "," + others[k].y + "," + others[k].z + "]").join("<br>") : "yok");
+  }, 100);
+})();
+</script>
+
 </body>
 </html>
