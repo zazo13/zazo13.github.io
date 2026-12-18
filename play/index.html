@@ -596,6 +596,7 @@
   const keys = {};
   const others = {};
   const pos = { x: 0, y: 0, z: 0, yaw: 0 };
+  const freezeUntil = Date.now() + 15000;
 
   window.addEventListener("keydown", e => keys[e.code] = true);
   window.addEventListener("keyup", e => keys[e.code] = false);
@@ -604,11 +605,15 @@
   });
 
   setInterval(() => {
+    const frozen = Date.now() < freezeUntil;
+    const leftSec = Math.max(0, Math.ceil((freezeUntil - Date.now()) / 1000));
     const step = 0.25;
-    if (keys["KeyW"]) { pos.x += Math.sin(pos.yaw) * step; pos.z += Math.cos(pos.yaw) * step; }
-    if (keys["KeyS"]) { pos.x -= Math.sin(pos.yaw) * step; pos.z -= Math.cos(pos.yaw) * step; }
-    if (keys["KeyA"]) { pos.x -= Math.cos(pos.yaw) * step; pos.z += Math.sin(pos.yaw) * step; }
-    if (keys["KeyD"]) { pos.x += Math.cos(pos.yaw) * step; pos.z -= Math.sin(pos.yaw) * step; }
+    if (!frozen) {
+      if (keys["KeyW"]) { pos.x += Math.sin(pos.yaw) * step; pos.z += Math.cos(pos.yaw) * step; }
+      if (keys["KeyS"]) { pos.x -= Math.sin(pos.yaw) * step; pos.z -= Math.cos(pos.yaw) * step; }
+      if (keys["KeyA"]) { pos.x -= Math.cos(pos.yaw) * step; pos.z += Math.sin(pos.yaw) * step; }
+      if (keys["KeyD"]) { pos.x += Math.cos(pos.yaw) * step; pos.z -= Math.sin(pos.yaw) * step; }
+    }
 
     const ws = window.__astraWS;
     if (!ws || ws.readyState !== 1) {
@@ -630,7 +635,7 @@
 
     const ids = Object.keys(others);
     hud.innerHTML =
-      "ASTRA SYNC: AKTIF<br>" +
+      "ASTRA SYNC: " + (frozen ? "BEKLEME (" + leftSec + "sn)" : "AKTIF") + "<br>" +
       "SEN: " + pos.x.toFixed(1) + ", " + pos.z.toFixed(1) + " | yaw " + pos.yaw.toFixed(2) + "<br>" +
       "DIGER (" + ids.length + "): " + (ids.length ? ids.map(id => id + " [" + others[id].x + "," + others[id].z + "]").join("<br>") : "yok");
   }, 100);
