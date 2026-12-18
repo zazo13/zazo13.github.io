@@ -14,6 +14,7 @@
     if (u.startsWith("/models/")) return "/duel" + u;
     if (u.startsWith("./models/")) return "/duel/models/" + u.slice(9);
     if (u.startsWith("../models/")) return "/duel/models/" + u.slice(10);
+    if (u.startsWith("/sounds/")) return "/duel" + u;
     return u;
   };
   const _f = window.fetch;
@@ -27,6 +28,14 @@
     }
     return _f.call(this, req, o);
   };
+  const imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    set(v){ imgDesc.set.call(this, fixUrl(v)); },
+    get(){ return imgDesc.get.call(this); }
+  });
+  const _Audio = window.Audio;
+  window.Audio = function(src){ return new _Audio(src ? fixUrl(src) : src); };
+  window.Audio.prototype = _Audio.prototype;
 })();
 </script>
 <base href="../">
