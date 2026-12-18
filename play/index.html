@@ -28,8 +28,8 @@
       decodeAudioData: (buf, ok) => { if (typeof ok === "function") ok(fakeBuf); return Promise.resolve(fakeBuf); }
     };
   };
-  try { Object.defineProperty(window, "AudioContext", { value: DummyCtx, writable: false, configurable: true }); } catch(e){ window.AudioContext = DummyCtx; }
-  try { Object.defineProperty(window, "webkitAudioContext", { value: DummyCtx, writable: false, configurable: true }); } catch(e){ window.webkitAudioContext = DummyCtx; }
+  try { Object.defineProperty(window, "AudioContext", { value: DummyCtx, writable: true, configurable: true }); } catch(e){ window.AudioContext = DummyCtx; }
+  try { Object.defineProperty(window, "webkitAudioContext", { value: DummyCtx, writable: true, configurable: true }); } catch(e){ window.webkitAudioContext = DummyCtx; }
   window.Audio = function(){ return { play: () => Promise.resolve(), pause: noop, load: noop, addEventListener: noop, removeEventListener: noop, cloneNode: function(){ return this; }, currentTime: 0, volume: 0, muted: true, loop: false, paused: true, readyState: 4, src: "" }; };
   if (window.HTMLMediaElement) { HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = noop; }
 
@@ -43,7 +43,7 @@
     }
     return origFetch(input, init);
   };
-  try { Object.defineProperty(window, "fetch", { value: safeFetch, writable: false, configurable: true }); } catch(e){ window.fetch = safeFetch; }
+  try { Object.defineProperty(window, "fetch", { value: safeFetch, writable: true, configurable: true }); } catch(e){ window.fetch = safeFetch; }
 })();
 </script>
 <script>
