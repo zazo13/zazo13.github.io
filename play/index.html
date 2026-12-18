@@ -1,6 +1,26 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
+<script>
+(function(){
+  const fixUrl = (u) => {
+    if (typeof u !== "string") return u;
+    u = u.replace(/^https?:\/\/zazo13\.github\.io/i, "");
+    if (u.startsWith("/duel/")) return "/zazo13" + u;
+    if (u.startsWith("/models/")) return "/zazo13/duel" + u;
+    if (u.startsWith("./models/")) return "./duel/models/" + u.slice(9);
+    if (u.startsWith("../models/")) return "./duel/models/" + u.slice(10);
+    return u;
+  };
+  const _f = window.fetch;
+  window.fetch = function(u, o){ return _f.call(this, fixUrl(u), o); };
+  const imgDesc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  Object.defineProperty(HTMLImageElement.prototype, "src", {
+    set(v){ imgDesc.set.call(this, fixUrl(v)); },
+    get(){ return imgDesc.get.call(this); }
+  });
+})();
+</script>
   <base href="../">
 <script>
 (function(){
