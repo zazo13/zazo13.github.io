@@ -58,7 +58,7 @@
 
   // 3. fetch() engeli
   const _fetch = window.fetch;
-  window.fetch = function(input, init){
+  window.fetch = (function(_orig){ return function(input, init){ const _u = typeof input==="string"?input:(input&&input.url)||""; if(_u.includes("/sounds/")||/\.(m4a|mp3|wav|ogg)(\?|$)/i.test(_u)) return Promise.resolve(new Response(new ArrayBuffer(0),{status:200,headers:{"Content-Type":"audio/mp4"}})); return _orig.call(this,input,init); }; })(window.fetch); window.__oldFetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
     if (isSound(url)) {
       return Promise.resolve(new Response(new ArrayBuffer(0), { status: 200, headers: { "Content-Type": "audio/mpeg" } }));
@@ -103,7 +103,7 @@
     return u;
   };
   const _fetch = window.fetch;
-  window.fetch = function(input, init){
+  window.fetch = (function(_orig){ return function(input, init){ const _u = typeof input==="string"?input:(input&&input.url)||""; if(_u.includes("/sounds/")||/\.(m4a|mp3|wav|ogg)(\?|$)/i.test(_u)) return Promise.resolve(new Response(new ArrayBuffer(0),{status:200,headers:{"Content-Type":"audio/mp4"}})); return _orig.call(this,input,init); }; })(window.fetch); window.__oldFetch = function(input, init){
     if (typeof input === "string") input = fixPath(input);
     else if (input && input.url) input = new Request(fixPath(input.url), input);
     return _fetch.call(this, input, init);
