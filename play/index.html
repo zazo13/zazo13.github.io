@@ -3,6 +3,48 @@
 <head>
 <script>
 (function(){
+  const fixPath = (u) => {
+    if (typeof u !== "string") return u;
+    if (u.startsWith("/models/")) return "/duel" + u;
+    if (u.startsWith("/fonts/")) return "/duel" + u;
+    if (u.startsWith("/sounds/")) return "/duel" + u;
+    return u;
+  };
+  const _fetch = window.fetch;
+  window.fetch = function(input, init){
+    if (typeof input === "string") input = fixPath(input);
+    else if (input && input.url) input = new Request(fixPath(input.url), input);
+    return _fetch.call(this, input, init);
+  };
+  const _Img = window.Image;
+  window.Image = function(w, h){
+    const img = new _Img(w, h);
+    const d = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+    Object.defineProperty(img, "src", {
+      get(){ return d.get.call(this); },
+      set(v){ d.set.call(this, fixPath(v)); }
+    });
+    return img;
+  };
+  const _Audio = window.Audio;
+  window.Audio = function(src){
+    return new _Audio(fixPath(src));
+  };
+  const _WS = window.WebSocket;
+  const MY_HOST = "wss://astraserver1.onrender.com";
+  window.WebSocket = function(url, protocols){
+    let target = MY_HOST;
+    try {
+      const parsed = new URL(url, location.href);
+      target = MY_HOST + parsed.pathname + parsed.search;
+    } catch(e) {}
+    return protocols !== undefined ? new _WS(target, protocols) : new _WS(target);
+  };
+  window.WebSocket.prototype = _WS.prototype;
+})();
+</script>
+<script>
+(function(){
   const bad = (u) => typeof u === "string" && u.includes("astrastrike.fun");
   if (window.navigation && window.navigation.addEventListener) {
     window.navigation.addEventListener("navigate", (e) => {
