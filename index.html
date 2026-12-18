@@ -3,6 +3,30 @@
 <head>
 <script>
 (function(){
+  const block = (u) => typeof u === "string" && u.includes("astrastrike.fun");
+  const _open = window.open;
+  window.open = function(u, ...a){
+    if (block(u)) { console.log("[ENGEL] window.open:", u); return null; }
+    return _open.call(this, u, ...a);
+  };
+  const _assign = Location.prototype.assign;
+  Location.prototype.assign = function(u){
+    if (block(u)) { console.log("[ENGEL] location.assign:", u); return; }
+    return _assign.call(this, u);
+  };
+  const _replace = Location.prototype.replace;
+  Location.prototype.replace = function(u){
+    if (block(u)) { console.log("[ENGEL] location.replace:", u); return; }
+    return _replace.call(this, u);
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a");
+    if (a && block(a.href)) { e.preventDefault(); console.log("[ENGEL] link:", a.href); }
+  }, true);
+})();
+</script>
+<script>
+(function(){
   const _f = window.fetch;
   window.fetch = function(u, o){
     if (typeof u === "string" && /models|assets|sounds|maps|textures/i.test(u)) {
