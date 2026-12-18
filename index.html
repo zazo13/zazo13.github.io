@@ -8,7 +8,7 @@
     if (typeof u === "string" && /models|assets|sounds|maps|textures/i.test(u)) {
       u = u.replace(/^https?:\/\/zazo13\.github\.io/i, "");
       if (u.startsWith("/")) u = "." + u;
-      u = u.toLowerCase();
+      if (/\/models\//i.test(u)) u = u.toLowerCase();
     }
     return _f.call(this, u, o);
   };
