@@ -3,51 +3,60 @@
 <head>
 <script>
 (function(){
-  const isSound = (u) => typeof u === "string" && (u.includes("/sounds/") || /\.(mp3|wav|ogg|m4a|webm)(\?|$)/i.test(u));
+  const isSound = (u) => typeof u === "string" && (u.includes("/sounds/") || u.includes("/audio/") || u.includes("/sfx/") || /\.(mp3|wav|ogg|m4a|flac|aac)(\?|$)/i.test(u));
 
-  // Audio() cagrisini sahte sessiz nesneye cevir
-  window.Audio = function(){
-    return {
-      play: () => Promise.resolve(),
-      pause: () => {},
-      load: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      cloneNode: function(){ return this; },
-      currentTime: 0,
-      volume: 0,
-      muted: true,
-      loop: false,
-      paused: true,
-      readyState: 4,
-      src: ""
-    };
+  // 1. HTMLAudioElement & Audio()
+  const noop = () => {};
+  const fakeAudio = {
+    play: () => Promise.resolve(),
+    pause: noop,
+    load: noop,
+    addEventListener: noop,
+    removeEventListener: noop,
+    cloneNode: function(){ return this; },
+    currentTime: 0, volume: 0, muted: true, loop: false, paused: true, readyState: 4, src: ""
   };
+  window.Audio = function(){ return fakeAudio; };
+  if (window.HTMLMediaElement) {
+    HTMLMediaElement.prototype.play = () => Promise.resolve();
+    HTMLMediaElement.prototype.load = noop;
+  }
 
-  // Web Audio API (AudioContext) ses cikisini ve decode hatalarini sustur
-  const DummyNode = { connect(){ return this; }, disconnect(){}, start(){}, stop(){}, gain: { value: 0, setValueAtTime(){}, linearRampToValueAtTime(){}, exponentialRampToValueAtTime(){} } };
+  // 2. Web Audio API (AudioContext)
+  const DummyNode = {
+    connect(){ return this; }, disconnect: noop, start: noop, stop: noop,
+    gain: { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop },
+    frequency: { value: 0, setValueAtTime: noop },
+    Q: { value: 0, setValueAtTime: noop },
+    pan: { value: 0, setValueAtTime: noop },
+    positionX: { value: 0, setValueAtTime: noop }, positionY: { value: 0, setValueAtTime: noop }, positionZ: { value: 0, setValueAtTime: noop }
+  };
   const DummyCtx = function(){
     return {
-      state: "running",
-      currentTime: 0,
-      destination: {},
-      sampleRate: 44100,
-      resume: () => Promise.resolve(),
-      suspend: () => Promise.resolve(),
-      close: () => Promise.resolve(),
+      state: "running", currentTime: 0, destination: {}, sampleRate: 44100,
+      listener: DummyNode,
+      resume: () => Promise.resolve(), suspend: () => Promise.resolve(), close: () => Promise.resolve(),
       createGain: () => DummyNode,
       createBufferSource: () => ({ ...DummyNode, buffer: null }),
-      createOscillator: () => ({ ...DummyNode, frequency: { value: 0, setValueAtTime(){} } }),
+      createBuffer: (ch, len, sr) => ({ numberOfChannels: ch||1, length: len||1, sampleRate: sr||44100, duration: 0, getChannelData: () => new Float32Array(len||1) }),
+      createOscillator: () => DummyNode,
       createPanner: () => DummyNode,
       createStereoPanner: () => DummyNode,
       createBiquadFilter: () => DummyNode,
-      decodeAudioData: () => Promise.resolve({ duration: 0, length: 0, sampleRate: 44100, numberOfChannels: 1, getChannelData: () => new Float32Array(1) })
+      createDynamicsCompressor: () => DummyNode,
+      createMediaElementSource: () => DummyNode,
+      createAnalyser: () => ({ ...DummyNode, fftSize: 2048, frequencyBinCount: 1024, getByteFrequencyData: noop, getFloatFrequencyData: noop }),
+      decodeAudioData: (buf, ok) => {
+        const b = { duration: 0, length: 1, sampleRate: 44100, numberOfChannels: 1, getChannelData: () => new Float32Array(1) };
+        if (typeof ok === "function") ok(b);
+        return Promise.resolve(b);
+      }
     };
   };
   window.AudioContext = DummyCtx;
   window.webkitAudioContext = DummyCtx;
 
-  // fetch ile istenen ses dosyalarini 404 yerine bos 200 yanitiyla karsila
+  // 3. fetch() engeli
   const _fetch = window.fetch;
   window.fetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
@@ -56,6 +65,32 @@
     }
     return _fetch.call(this, input, init);
   };
+
+  // 4. XMLHttpRequest engeli
+  const _open = XMLHttpRequest.prototype.open;
+  const _send = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function(method, url){
+    this._isSound = isSound(url);
+    return _open.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.send = function(){
+    if (this._isSound) {
+      Object.defineProperty(this, "readyState", { value: 4 });
+      Object.defineProperty(this, "status", { value: 200 });
+      Object.defineProperty(this, "response", { value: new ArrayBuffer(0) });
+      setTimeout(() => { this.onload && this.onload(); this.onreadystatechange && this.onreadystatechange(); }, 0);
+      return;
+    }
+    return _send.apply(this, arguments);
+  };
+
+  // 5. Kalan ses/decode hatalarini konsoldan gizle
+  window.addEventListener("error", (e) => {
+    if (e.message && /audio|sound|decode|media/i.test(e.message)) e.preventDefault();
+  }, true);
+  window.addEventListener("unhandledrejection", (e) => {
+    if (e.reason && /audio|sound|decode|media/i.test(String(e.reason))) e.preventDefault();
+  });
 })();
 </script>
 <script>
