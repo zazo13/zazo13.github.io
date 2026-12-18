@@ -551,5 +551,36 @@
       <div class="ls-track"><div id="loadBar"></div></div>
     </div>
   </div>
+<script>
+(function(){
+  const WS_URL = "wss://astraserver1.onrender.com/api/dust2/ws";
+  if (window.__astraBridgeStarted) return;
+  window.__astraBridgeStarted = true;
+
+  function connect() {
+    const ws = new WebSocket(WS_URL);
+    window.__astraWS = ws;
+    ws.onopen = () => {
+      console.log("[ASTRA BRIDGE] Baglandi:", WS_URL);
+      ws.send(JSON.stringify({ t: "hello", v: 3, name: "player_" + Math.random().toString(36).slice(2,6), platform: "pc" }));
+      window.__astraPing = setInterval(() => {
+        if (ws.readyState === 1) ws.send(JSON.stringify({ t: "ping", c: performance.now() }));
+      }, 5000);
+    };
+    ws.onmessage = (e) => {
+      if (e.data && !e.data.includes('"t":"pong"')) {
+        console.log("[ASTRA BRIDGE] <-", e.data);
+      }
+    };
+    ws.onclose = () => {
+      clearInterval(window.__astraPing);
+      console.log("[ASTRA BRIDGE] Koptu, 3 sn icinde tekrar baglaniyor...");
+      setTimeout(connect, 3000);
+    };
+  }
+  window.addEventListener("load", () => setTimeout(connect, 1500));
+})();
+</script>
+
 </body>
 </html>
