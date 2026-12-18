@@ -3,30 +3,6 @@
 <head>
 <script>
 (function(){
-  const fixNav = (u) => {
-    if (typeof u !== "string") return u;
-    if (u.startsWith("/play/")) return "/zazo13" + u;
-    if (u.startsWith("https://zazo13.github.io/play/")) return u.replace("zazo13.github.io/play/", "zazo13.github.io/zazo13/play/");
-    return u;
-  };
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("a[href]");
-    if (!a) return;
-    const h = a.getAttribute("href");
-    const nh = fixNav(h);
-    if (nh !== h) {
-      e.preventDefault();
-      location.href = nh;
-    }
-  }, true);
-  const _assign = Location.prototype.assign;
-  Location.prototype.assign = function(u){ return _assign.call(this, fixNav(u)); };
-  const _replace = Location.prototype.replace;
-  Location.prototype.replace = function(u){ return _replace.call(this, fixNav(u)); };
-})();
-</script>
-<script>
-(function(){
   const _f = window.fetch;
   window.fetch = function(u, o){
     if (typeof u === "string" && /models|assets|sounds|maps|textures/i.test(u)) {
