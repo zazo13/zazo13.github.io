@@ -3,6 +3,18 @@
 <head>
 <script>
 (function(){
+  const C = window.BaseAudioContext || window.AudioContext;
+  if (C && C.prototype && C.prototype.createDynamicsCompressor) {
+    const _orig = C.prototype.createDynamicsCompressor;
+    C.prototype.createDynamicsCompressor = function(){
+      const n = _orig.call(this);
+      return n || {};
+    };
+  }
+})();
+</script>
+<script>
+(function(){
   const origFetch = window.fetch.bind(window);
   window.fetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
