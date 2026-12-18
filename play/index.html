@@ -3,11 +3,16 @@
 <head>
 <script>
 (function(){
-  const MY_WS = "wss://SENIN-SUNUCUN.onrender.com";
+  const MY_HOST = "wss://astraserver1.onrender.com";
   const _WS = window.WebSocket;
   window.WebSocket = function(url, protocols){
-    console.log("[WS] Istendi:", url, "->", MY_WS);
-    return protocols !== undefined ? new _WS(MY_WS, protocols) : new _WS(MY_WS);
+    let target = MY_HOST;
+    try {
+      const parsed = new URL(url, location.href);
+      target = MY_HOST + parsed.pathname + parsed.search;
+    } catch(e) {}
+    console.log("[WS] Baglaniyor:", url, "->", target);
+    return protocols !== undefined ? new _WS(target, protocols) : new _WS(target);
   };
   window.WebSocket.prototype = _WS.prototype;
   window.WebSocket.CONNECTING = _WS.CONNECTING;
