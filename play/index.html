@@ -582,5 +582,60 @@
 })();
 </script>
 
+<script>
+(function(){
+  if (window.__astraLightSync) return;
+  window.__astraLightSync = true;
+
+  const hud = document.createElement("div");
+  hud.style.cssText = "position:fixed;top:10px;right:10px;z-index:99999;background:rgba(0,0,0,0.75);color:#0f0;font:12px monospace;padding:8px 10px;border-radius:6px;pointer-events:none;";
+  hud.textContent = "ASTRA SYNC: baglaniyor...";
+  const mount = () => document.body && document.body.appendChild(hud);
+  if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
+
+  const keys = {};
+  const others = {};
+  const pos = { x: 0, y: 0, z: 0, yaw: 0 };
+
+  window.addEventListener("keydown", e => keys[e.code] = true);
+  window.addEventListener("keyup", e => keys[e.code] = false);
+  window.addEventListener("mousemove", e => {
+    if (document.pointerLockElement) pos.yaw += e.movementX * 0.002;
+  });
+
+  setInterval(() => {
+    const step = 0.25;
+    if (keys["KeyW"]) { pos.x += Math.sin(pos.yaw) * step; pos.z += Math.cos(pos.yaw) * step; }
+    if (keys["KeyS"]) { pos.x -= Math.sin(pos.yaw) * step; pos.z -= Math.cos(pos.yaw) * step; }
+    if (keys["KeyA"]) { pos.x -= Math.cos(pos.yaw) * step; pos.z += Math.sin(pos.yaw) * step; }
+    if (keys["KeyD"]) { pos.x += Math.cos(pos.yaw) * step; pos.z -= Math.sin(pos.yaw) * step; }
+
+    const ws = window.__astraWS;
+    if (!ws || ws.readyState !== 1) {
+      hud.textContent = "ASTRA SYNC: WS bekleniyor...";
+      return;
+    }
+
+    if (!ws.__lightListener) {
+      ws.__lightListener = true;
+      ws.addEventListener("message", (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.t === "state" && msg.from) others[msg.from] = msg;
+        } catch {}
+      });
+    }
+
+    ws.send(JSON.stringify({ t: "state", x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), z: +pos.z.toFixed(2), yaw: +pos.yaw.toFixed(2) }));
+
+    const ids = Object.keys(others);
+    hud.innerHTML =
+      "ASTRA SYNC: AKTIF<br>" +
+      "SEN: " + pos.x.toFixed(1) + ", " + pos.z.toFixed(1) + " | yaw " + pos.yaw.toFixed(2) + "<br>" +
+      "DIGER (" + ids.length + "): " + (ids.length ? ids.map(id => id + " [" + others[id].x + "," + others[id].z + "]").join("<br>") : "yok");
+  }, 100);
+})();
+</script>
+
 </body>
 </html>
