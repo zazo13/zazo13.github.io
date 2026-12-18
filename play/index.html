@@ -3,6 +3,17 @@
 <head>
 <script>
 (function(){
+  if (typeof AudioScheduledSourceNode !== "undefined") {
+    const _stop = AudioScheduledSourceNode.prototype.stop;
+    AudioScheduledSourceNode.prototype.stop = function(when) {
+      try { return _stop.call(this, when); } catch(e) {}
+    };
+  }
+})();
+</script>
+
+<script>
+(function(){
   const C = window.BaseAudioContext || window.AudioContext;
   if (C && C.prototype && C.prototype.resume) {
     C.prototype.resume = function(){ return Promise.resolve(); };

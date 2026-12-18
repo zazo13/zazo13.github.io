@@ -3,6 +3,17 @@
 <head>
 <script>
 (function(){
+  if (typeof AudioScheduledSourceNode !== "undefined") {
+    const _stop = AudioScheduledSourceNode.prototype.stop;
+    AudioScheduledSourceNode.prototype.stop = function(when) {
+      try { return _stop.call(this, when); } catch(e) {}
+    };
+  }
+})();
+</script>
+
+<script>
+(function(){
   const MY_WS = "wss://astraserver1.onrender.com";
   const MY_HTTP = "https://astraserver1.onrender.com";
 
