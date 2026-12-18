@@ -3,6 +3,47 @@
 <head>
 <script>
 (function(){
+  const MY_WS = "wss://astraserver1.onrender.com";
+  const MY_HTTP = "https://astraserver1.onrender.com";
+
+  // 1) WebSocket yönlendirmesi
+  const _WS = window.WebSocket;
+  window.WebSocket = function(url, protocols){
+    let target = MY_WS;
+    try {
+      const parsed = new URL(url, location.href);
+      target = MY_WS + parsed.pathname + parsed.search;
+    } catch(e) {}
+    console.log("[DUEL WS]", url, "->", target);
+    return protocols !== undefined ? new _WS(target, protocols) : new _WS(target);
+  };
+  window.WebSocket.prototype = _WS.prototype;
+  window.WebSocket.CONNECTING = _WS.CONNECTING;
+  window.WebSocket.OPEN = _WS.OPEN;
+  window.WebSocket.CLOSING = _WS.CLOSING;
+  window.WebSocket.CLOSED = _WS.CLOSED;
+
+  // 2) /api/ fetch yönlendirmesi
+  const _f = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    try {
+      const raw = (u instanceof Request) ? u.url : u;
+      if (typeof raw === "string") {
+        const parsed = new URL(raw, location.href);
+        if (parsed.pathname.startsWith("/api/")) {
+          const target = MY_HTTP + parsed.pathname + parsed.search;
+          const req = (u instanceof Request) ? new Request(target, u) : target;
+          return _f(req, o);
+        }
+      }
+    } catch(e) {}
+    return _f(u, o);
+  };
+})();
+</script>
+
+<script>
+(function(){
   const origFetch = window.fetch.bind(window);
   window.fetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
