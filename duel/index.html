@@ -3,25 +3,29 @@
 <head>
 <script>
 (function(){
-  const block = (u) => typeof u === "string" && u.includes("astrastrike.fun");
-  const _open = window.open;
-  window.open = function(u, ...a){
-    if (block(u)) { console.log("[ENGEL] window.open:", u); return null; }
-    return _open.call(this, u, ...a);
-  };
-  const _assign = Location.prototype.assign;
-  Location.prototype.assign = function(u){
-    if (block(u)) { console.log("[ENGEL] location.assign:", u); return; }
-    return _assign.call(this, u);
-  };
-  const _replace = Location.prototype.replace;
-  Location.prototype.replace = function(u){
-    if (block(u)) { console.log("[ENGEL] location.replace:", u); return; }
-    return _replace.call(this, u);
-  };
+  const bad = (u) => typeof u === "string" && u.includes("astrastrike.fun");
+  try {
+    const d = Object.getOwnPropertyDescriptor(Location.prototype, "href");
+    if (d && d.set) {
+      Object.defineProperty(Location.prototype, "href", {
+        get(){ return d.get.call(this); },
+        set(v){ if (bad(v)) { console.log("[ENGEL] href:", v); return; } d.set.call(this, v); }
+      });
+    }
+  } catch(e){}
+  const _a = Location.prototype.assign;
+  Location.prototype.assign = function(u){ if (bad(u)) { console.log("[ENGEL] assign:", u); return; } return _a.call(this, u); };
+  const _r = Location.prototype.replace;
+  Location.prototype.replace = function(u){ if (bad(u)) { console.log("[ENGEL] replace:", u); return; } return _r.call(this, u); };
+  const _o = window.open;
+  window.open = function(u, ...a){ if (bad(u)) { console.log("[ENGEL] open:", u); return null; } return _o.call(this, u, ...a); };
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a");
-    if (a && block(a.href)) { e.preventDefault(); console.log("[ENGEL] link:", a.href); }
+    if (a && bad(a.href)) { e.preventDefault(); console.log("[ENGEL] a:", a.href); }
+  }, true);
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (f && bad(f.action)) { e.preventDefault(); console.log("[ENGEL] form:", f.action); }
   }, true);
 })();
 </script>
