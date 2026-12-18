@@ -1,6 +1,19 @@
 ﻿<!doctype html>
 <html lang="en">
 <head>
+<script>
+(function(){
+  const _f = window.fetch;
+  window.fetch = function(u, o){
+    if (typeof u === "string" && /models|assets|sounds|maps|textures/i.test(u)) {
+      u = u.replace(/^https?:\/\/zazo13\.github\.io/i, "");
+      if (u.startsWith("/")) u = "." + u;
+      u = u.toLowerCase();
+    }
+    return _f.call(this, u, o);
+  };
+})();
+</script>
 <script>(function(){const s='rm750';if(sessionStorage.getItem('astra_giris')!=='ok'){const g=prompt('Giris yapmak icin sifreyi yazin:');if(g===s){sessionStorage.setItem('astra_giris','ok');}else{document.documentElement.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh;">Yanlis sifre! Sayfayi yenileyip tekrar deneyin.</h2>';window.stop();}}})();</script>
 
 <script>(function(){const O=window.WebSocket;function PatchedWS(u,p){const s=String(u);if(s.includes("localhost")||s.includes("192.168.")||s.includes("astrastrike.fun")||s.includes("/api/awp/")||s.includes(location.host)){u="wss://astraserver1.onrender.com";}return p?new O(u,p):new O(u);}PatchedWS.prototype=O.prototype;PatchedWS.CONNECTING=O.CONNECTING;PatchedWS.OPEN=O.OPEN;PatchedWS.CLOSING=O.CLOSING;PatchedWS.CLOSED=O.CLOSED;Object.defineProperty(window,"WebSocket",{value:PatchedWS,writable:false,configurable:false});})();</script><script>(function(){const O=window.WebSocket;window.WebSocket=function(u,p){if(typeof u==="string"&&u.includes("astrastrike.fun")){u="wss://astraserver1.onrender.com";}return p?new O(u,p):new O(u);};window.WebSocket.prototype=O.prototype;})();</script>
