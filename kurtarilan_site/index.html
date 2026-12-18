@@ -1,0 +1,361 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<script>(function(){const s='rm750';if(sessionStorage.getItem('astra_giris')!=='ok'){const g=prompt('Giris yapmak icin sifreyi yazin:');if(g===s){sessionStorage.setItem('astra_giris','ok');}else{document.documentElement.innerHTML='<h2 style="font-family:sans-serif;text-align:center;margin-top:20vh;">Yanlis sifre! Sayfayi yenileyip tekrar deneyin.</h2>';window.stop();}}})();</script>
+
+<script>(function(){const O=window.WebSocket;function PatchedWS(u,p){const s=String(u);if(s.includes("localhost")||s.includes("192.168.")||s.includes("astrastrike.fun")||s.includes("/api/awp/")||s.includes(location.host)){u="wss://astraserver1.onrender.com";}return p?new O(u,p):new O(u);}PatchedWS.prototype=O.prototype;PatchedWS.CONNECTING=O.CONNECTING;PatchedWS.OPEN=O.OPEN;PatchedWS.CLOSING=O.CLOSING;PatchedWS.CLOSED=O.CLOSED;Object.defineProperty(window,"WebSocket",{value:PatchedWS,writable:false,configurable:false});})();</script><script>(function(){const O=window.WebSocket;window.WebSocket=function(u,p){if(typeof u==="string"&&u.includes("astrastrike.fun")){u="wss://astraserver1.onrender.com";}return p?new O(u,p):new O(u);};window.WebSocket.prototype=O.prototype;})();</script>
+  <meta charset="utf-8" />
+  
+  <script>
+    (function () {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (!/^ru\b/i.test(navigator.language || '') && !/^(Europe\/(Moscow|Kaliningrad|Samara|Volgograd|Astrakhan|Saratov|Ulyanovsk|Kirov|Simferopol)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr))$/.test(tz)) return;
+      if (!window.fetch) return;
+      var through = false, note = null, stuck = [], watch = 0;
+      var BTN = 'display:block;box-sizing:border-box;flex:1;margin:0;padding:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:700 14px/1 system-ui,-apple-system,sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer';
+      function clear() {
+        if (note) { note.parentNode.removeChild(note); note = null; }
+        stuck.forEach(function (l) { document.head.appendChild(l); });
+        stuck = [];
+      }
+      function show(full) {
+        clear();
+        if (full) [].forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (l) {
+          if (!l.sheet) { stuck.push(l); l.parentNode.removeChild(l); }
+        });
+        note = document.createElement('div');
+        note.id = 'vpnNote';
+        note.setAttribute('style', full
+          ? 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:#0c1118'
+          : 'position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;left:16px;z-index:2147483647;display:flex;justify-content:center;pointer-events:none');
+        note.innerHTML = '<div style="box-sizing:border-box;width:100%;max-width:420px;padding:24px;background:#151c25;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 32px rgba(0,0,0,.5);text-align:center;font:15px/1.45 system-ui,-apple-system,sans-serif;color:#aab4bd;pointer-events:auto">'
+          + '<b style="display:block;margin:0 0 8px;font-size:20px;line-height:1.3;color:#fff">' + (full ? 'Игра не загружается' : 'Онлайн без VPN не работает') + '</b>'
+          + (full ? 'В России наш сайт блокируется, без VPN он не откроется. Включите VPN и обновите страницу.'
+            : 'В России наш сайт блокируется: без VPN не работают матчи, друзья и онлайн. Включите VPN и обновите страницу.')
+          + '<div style="display:flex;gap:8px;margin:20px 0 0"><button type="button" data-v="reload" style="' + BTN + '">Обновить</button>'
+          + (full ? '' : '<button type="button" data-v="close" style="' + BTN + '">Закрыть</button>') + '</div></div>';
+        note.onclick = function (e) {
+          var v = e.target.getAttribute && e.target.getAttribute('data-v');
+          if (v === 'reload') location.reload();
+          if (v === 'close') { clearInterval(watch); clear(); }
+        };
+        document.body.appendChild(note);
+      }
+      var ctl = window.AbortController ? new AbortController() : null;
+      fetch('/logo192.png?vpncheck', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.arrayBuffer(); })
+        .then(function (b) { if (b.byteLength > 20000) { through = true; clearInterval(watch); clear(); } })
+        .catch(function () {});
+      setTimeout(function () {
+        if (through) return;
+        var full = !window.__astraUp;
+        show(full);
+        // the game coming after all turns the note into the bar (the block stays: nothing live works)
+        watch = setInterval(function () {
+          if (full && window.__astraUp) { full = false; show(false); }
+        }, 500);
+        // and the icon gets a while longer: if it does come, it was a slow line, not a block
+        setTimeout(function () { if (!through && ctl) ctl.abort(); }, 22000);
+      }, 8000);
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  <meta name="theme-color" content="#0c1118" />
+  <meta name="apple-mobile-web-app-title" content="Astra Strike" />
+  
+  <meta name="description" content="Play a free CS-style shooter right in your browser: AWP duels, 2v2 rifles, surf and aim training. No download, on PC or phone." />
+  <link rel="canonical" href="http://localhost:8080/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Astra Strike" />
+  <meta property="og:url" content="http://localhost:8080/" />
+  <meta property="og:title" content="Astra Strike: free CS-style shooter in your browser" />
+  <meta property="og:description" content="AWP duels, 2v2 rifles, surf and aim training. Free, no download, on PC or phone." />
+  <meta property="og:image" content="http://localhost:8080/og-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Astra Strike: free CS-style shooter in your browser" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Astra Strike: free CS-style shooter in your browser" />
+  <meta name="twitter:description" content="AWP duels, 2v2 rifles, surf and aim training. Free, no download, on PC or phone." />
+  <meta name="twitter:image" content="http://localhost:8080/og-card.jpg" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Astra Strike","url":"http://localhost:8080/","image":"http://localhost:8080/og-card.jpg","description":"Play a free CS-style shooter right in your browser: AWP duels, 2v2 rifles, surf and aim training. No download, on PC or phone.","genre":["Shooter","First-person shooter"],"gamePlatform":["Web browser","PC","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <link rel="apple-touch-icon" href="/logo192.png" />
+  <link rel="icon" href="/logo192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>Astra Strike: free CS-style shooter in your browser</title>
+  <script type="module" crossorigin src="/assets/lobby-CP7ukZgex6.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-C0MZLisyOP.js">
+  <link rel="stylesheet" crossorigin href="/assets/lobby-BEbuDqZiLJ.css">
+</head>
+<body class="lobbyonly">
+  
+  <img id="bg" src="/lobby-bg.jpg?v=9" alt="" />
+  <canvas id="scene"></canvas>
+  
+  <div id="vignette" aria-hidden="true"></div>
+
+  <div id="menu" class="showcase">
+    <div class="nav">
+      
+      <canvas class="navfx" id="navFx" aria-hidden="true"></canvas>
+      <div class="nav-left">
+        <button class="naviconbtn" id="navFull" title="Full screen" hidden><svg class="fs-enter" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="fs-exit" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+        
+        <button class="naviconbtn on" id="navHome" title="Home"><i class="navico"></i></button>
+        <button class="naviconbtn" id="navSettings" title="Settings"><i class="navico"></i></button>
+      </div>
+      <div class="nav-center">
+        
+        <button class="navbtn" id="navInventory"><span>Inventory</span></button>
+        <button class="navbtn navbtn--play"><i class="navsep"></i><span>Play</span><i class="navsep"></i></button>
+        
+        <button class="navbtn" id="navNews"><span>News</span></button>
+      </div>
+      <div class="nav-right">
+        
+        <button class="navinstall" id="navInstall" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 15.5v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5v-3.5"/></svg><span>Get app</span></button>
+      </div>
+    </div>
+
+    
+    
+    <div class="hud-corner">
+      <div class="viewers" id="viewers" hidden><i></i><b id="viewersNow">0</b><span>online</span><em id="viewersTotal"></em></div>
+      <button id="muteBtn" class="soundbtn" title="Music"><img src="/hud/unmuted.svg" alt="" /><span>Tap for sound</span></button>
+    </div>
+
+    <div class="tab home">
+      
+      <div class="cards leftcol">
+        <section class="lsec lsec--mini">
+          
+          <div class="card-head"><b>VERSUS</b></div>
+          
+          <a class="mg-row card--awpduel" href="/play/">
+            <div class="mg-chips" data-game="duel" hidden><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg><b class="v">0</b><span class="w"> visits</span></span></div>
+            <div class="mg-thumb"><img src="/hud/awp_duel_tile.webp?v=2" alt="" /></div>
+            <div class="mg-text"><b>AWP Duel</b><span>1 vs 1 · AWP and a knife</span></div>
+            <i class="store-btn mg-btn">PLAY</i>
+          </a>
+          <a class="mg-row card--ak" href="/play/?mode=ak">
+            <div class="mg-chips" data-game="ak" hidden><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg><b class="v">0</b><span class="w"> visits</span></span></div>
+            <div class="mg-thumb"><img src="/hud/rifle_2v2_tile.webp?v=2" alt="" /></div>
+            <div class="mg-text"><b>Rifle 2v2</b><span>2 vs 2 · M4A1-S and AK-47</span></div>
+            <i class="store-btn mg-btn">PLAY</i>
+          </a>
+          
+          <a class="mg-row card--surf" href="/play/?mode=surf">
+            <div class="mg-chips" data-game="surf" hidden><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg><b class="v">0</b><span class="w"> visits</span></span></div>
+            <div class="mg-thumb"><img src="/hud/surf_tile.webp" alt="" /></div>
+            <div class="mg-text"><b>Surf</b><span>Arcade · Surf against the clock</span></div>
+            <i class="store-btn mg-btn">PLAY</i>
+          </a>
+          
+          
+          <div class="mg-rush mg-rush--d2 mg-rush--maps" id="mgDust2" role="group" aria-label="Bomb Defusal: Dust II and Mirage">
+            <div class="mg-rush__art">
+              <a class="mg-rush__band" data-for="dust2" href="/play/?mode=defuse&amp;go=bot"><i style="--img:url('/hud/play/dust2_launch.webp')"></i><b><img src="/hud/map_icon_de_dust2.svg" alt="" />Dust II</b></a>
+              <a class="mg-rush__band" data-for="mirage" href="/play/?mode=defuse&amp;map=de_mirage&amp;go=bot"><i style="--img:url('/hud/mini/mirage.webp?v=1')"></i><span class="d2t-tags"><em class="d2t-tag d2t-tag--new">NEW</em><em class="d2t-tag d2t-tag--beta">BETA TEST</em></span><b><img src="/hud/map_icon_de_mirage.svg" alt="" />Mirage</b></a>
+            </div>
+            <span class="d2t-flag" aria-hidden="true"><em class="d2t-live"><i></i>LIVE</em><em class="d2t-soon"><span data-d2="label">Opens in</span> <b data-d2="left"></b></em></span>
+            
+            <em class="mg-hub__n d2t-online" data-game="dust2" hidden><i></i><b>0</b><span>online</span></em>
+            <button type="button" class="mg-rush__play" id="mgDust2All"><small>Play</small><b>Bomb Defusal</b><span>Dust II · Mirage</span></button>
+          </div>
+          
+          <div class="mg-rush" id="mgHub" role="group" aria-label="Versus">
+            <div class="mg-rush__art">
+              <a class="mg-rush__band" data-for="duel" href="/play/"><i style="--img:url('/hud/mini/duel.webp?v=2')"></i><b>AWP Duel</b><em class="mg-hub__n" data-game="duel" hidden><i></i><b>0</b></em></a>
+              <a class="mg-rush__band" data-for="ak" href="/play/?mode=ak"><i style="--img:url('/hud/mini/ak.webp?v=2')"></i><b>Rifle 2v2</b><em class="mg-hub__n" data-game="ak" hidden><i></i><b>0</b></em></a>
+            </div>
+            <button type="button" class="mg-rush__play" id="mgHubAll"><small>Play</small><b>Versus</b><span>1v1 and 2v2, all online</span></button>
+          </div>
+          
+          <div class="mg-rush mg-rush--surf" id="mgSurf" role="group" aria-label="Surf">
+            <div class="mg-rush__art">
+              <a class="mg-rush__band" data-for="surf" href="/play/?mode=surf"><i style="--img:url('/hud/mini/boreas.webp?v=1')"></i><b>Boreas</b></a>
+              <a class="mg-rush__band" data-for="utopia" href="/play/?mode=surf&amp;map=surf_utopia_njv"><i style="--img:url('/hud/mini/utopia.webp?v=2')"></i><b>Utopia</b></a>
+            </div>
+            <div class="mg-chips" data-game="surf" hidden><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg><b class="v">0</b><span class="w"> visits</span></span></div>
+            <button type="button" class="mg-rush__play" id="mgSurfAll"><small>Play</small><b>Surf</b><span>Two maps · against the clock</span></button>
+          </div>
+          
+          <a class="mg-row card--aim" href="/play/?mode=aim">
+            <em class="mg-rownew">NEW</em>
+            <div class="mg-chips" data-game="aim" hidden><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-6.4a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg><b class="v">0</b><span class="w"> visits</span></span></div>
+            <div class="mg-thumb"><img src="/hud/aim_tile.webp?v=2" alt="" /></div>
+            <div class="mg-text"><b>Aim Training</b><span>Solo · bots and every gun</span></div>
+            <i class="store-btn mg-btn">PLAY</i>
+          </a>
+          
+          <div class="mg-offstage" hidden><div class="mg-chips" data-game="dust2" hidden><span class="mg-chip on"><i></i><b class="n">0</b></span><span class="mg-chip mg-chip--v" hidden><b class="v">0</b></span></div><div class="mg-chips" data-game="chickens"><span class="mg-chip on"><i></i><b class="n">0</b><span class="w"> online</span></span><span class="mg-chip mg-chip--v" hidden><b class="v">0</b></span></div></div>
+        </section>
+        
+        <section class="lsec lsec--retake" hidden>
+          <button id="playBtn" hidden><span id="playBtnLabel">GO</span></button>
+        </section>
+      </div>
+      
+      <div class="rightcol">
+        
+        
+        
+        <a class="card dpass" id="dpassCard" href="https://web.tribute.tg/d/QFv" target="_blank" rel="noopener noreferrer" aria-label="Donate Pass, 10 dollars, yours forever: any gun or knife of your choice and the pass's star next to your name, plus four rare cases, one a week. Pay on Tribute">
+          <span class="dpass-glow" aria-hidden="true"></span>
+          <span class="dpass-new" aria-hidden="true">New</span>
+          <span class="dpass-head">
+            <b class="dpass-title">Donate Pass</b>
+            <span class="dpass-kicker">Support the servers<span class="dpass-kicker__more"> · forever</span></span>
+            <span class="dpass-short">Forever: your pick + a <i class="dpass-short__star"></i> by your name</span>
+          </span>
+          <span class="dpass-show" aria-hidden="true">
+            <img class="dpass-set" src="/hud/dpass/rare.webp" alt="" />
+            <span class="dpass-reel">
+              <img style="--i:0" src="/hud/dpass/case_35.webp" alt="" />
+              <img style="--i:1" src="/hud/inv/butterfly_doppler_ruby.webp" alt="" />
+              <img style="--i:2" src="/hud/inv/awp_dragon_lore.webp" alt="" />
+              <img style="--i:3" src="/hud/inv/karambit_doppler_black_pearl.webp" alt="" />
+              <img style="--i:4" src="/hud/dpass/case_34.webp" alt="" />
+              <img style="--i:5" src="/hud/inv/m9_bayonet_lore.webp" alt="" />
+              <img style="--i:6" src="/hud/inv/sport_pandora.webp" alt="" />
+              <img style="--i:7" src="/hud/inv/ak47_wild_lotus.webp" alt="" />
+            </span>
+          </span>
+          <span class="dpass-upsell">
+            <b>Yours forever</b>
+            <span>Any gun or knife of your choice and a star by your name, seen by everyone</span>
+            <em>+ four rare cases, one a week</em>
+          </span>
+          
+          <span class="dpass-me" aria-hidden="true">
+            <span class="dpass-me__plate"><i class="dpass-me__dc"><svg class="dc-mark" viewBox="0 0 127.14 96.36" aria-hidden="true"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.89 105.89 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69Z"/></svg></i><b>nerdbuddy</b><span class="dpass-me__star"><i class="dpass-me__ring"></i></span><i class="dpass-me__shine"></i></span>
+          </span>
+          <span class="dpass-track">
+            <span class="dpass-track__label">Your first month</span>
+            <i class="dpass-track__line"></i>
+            <span class="dpass-tickets">
+              <span class="dpass-ticket" style="--i:0"><i class="dpass-ticket__bg"></i><i class="dpass-ticket__star"></i><small>Week 1</small></span>
+              <span class="dpass-ticket" style="--i:1"><i class="dpass-ticket__bg"></i><i class="dpass-ticket__star"></i><small>Week 2</small></span>
+              <span class="dpass-ticket" style="--i:2"><i class="dpass-ticket__bg"></i><i class="dpass-ticket__star"></i><small>Week 3</small></span>
+              <span class="dpass-ticket" style="--i:3"><i class="dpass-ticket__bg"></i><i class="dpass-ticket__star"></i><small>Week 4</small></span>
+              <span class="dpass-ticket dpass-ticket--pick" style="--i:4"><i class="dpass-ticket__bg"></i><img src="/hud/dpass/rare.webp" alt="" /><small>Your pick</small></span>
+            </span>
+          </span>
+          <span class="dpass-foot">
+            <span class="dpass-ask">10 $ · any card · paid on Tribute</span>
+            <i class="store-btn pc-btn dpass-btn">Get Donate Pass</i>
+          </span>
+        </a>
+        
+        <button type="button" class="card card--news" id="newsCard">
+          <span class="nw-art" aria-hidden="true"></span><b class="nw-new">New</b>
+          <span class="pc-kicker">Update · 16 Dec</span>
+          <span class="pc-title">What's new</span>
+          <span class="nw-text">Mirage from CS2 in beta test, bots that no longer get stuck, and CS2's developer console.</span>
+          <span class="nw-short">Mirage · Bots · Console</span>
+          <i class="store-btn pc-btn">See what's new</i>
+        </button>
+        <a class="card card--discord" href="https://discord.gg/Kzvmxa3JPp" target="_blank" rel="noopener noreferrer">
+          <img class="dc-logo" src="/hud/discord.webp" alt="" />
+          <div class="pc-kicker">Community</div>
+          <div class="pc-title">Join our Discord</div>
+          <p>Patch notes first, bug reports, tournaments, and people to play with in every online mode.</p>
+          <div class="dc-stats" id="dcStats" hidden><span><i class="on"></i><b id="dcOnline"></b> online</span><span><i></i><b id="dcMembers"></b> members</span></div>
+          <i class="store-btn pc-btn">Join Discord</i>
+        </a>
+      </div>
+
+      
+      <button type="button" class="rotatecard" id="rotateCard">
+        <span class="rc-icon" aria-hidden="true">
+          <svg class="rc-arrow" viewBox="0 0 64 64"><path d="M52 30a20 20 0 0 0-34-14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M15 9l3 8 8-2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="rc-phone" viewBox="0 0 64 64"><rect x="21" y="8" width="22" height="42" rx="4.5" fill="rgba(130,215,255,0.14)" stroke="currentColor" stroke-width="3"/><rect x="28" y="12" width="8" height="2.4" rx="1.2" fill="currentColor"/><circle cx="32" cy="45" r="1.9" fill="currentColor"/></svg>
+        </span>
+        <span class="rc-text">
+          <span class="rc-kicker">Best in landscape</span>
+          <b>Turn your phone sideways</b>
+          <em>The full site opens in landscape: Bomb Defusal on Dust II, Versus, Arcade and the settings.</em>
+          <small id="rotateHint">Rotation lock on? Turn it off in Control Center.</small>
+        </span>
+      </button>
+
+      <p class="disclaimer"><i class="disclaimer__ico" aria-hidden="true"></i><span>Fan project. Not made by, affiliated with or endorsed by Valve. Counter-Strike is a trademark of Valve Corporation.</span><span class="disclaimer__links"><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a></span></p>
+
+      <div class="nameplate">
+        <div class="nick"><img src="/hud/ct_logo_1c.svg" alt="" /><span>You</span></div>
+        <div class="plate-cards">
+          <div class="plate-card"><img src="/logo256.png" alt="" /></div>
+          <div class="plate-rank"><img src="/hud/ct_logo_1c.svg" alt="" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  <div id="homeGuide" class="hg" hidden>
+    <div class="hg-box" role="dialog" aria-modal="true" aria-labelledby="hgTitle">
+      
+      <button type="button" class="hg-x" id="hgClose" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+      <h2 id="hgTitle">Add AstraStrike to your Home Screen</h2>
+      <p class="hg-sub" id="hgSub">A website can't hide the browser's bars on iPhone. From your Home Screen AstraStrike opens full screen, like an app.</p>
+      <ol class="hg-steps" id="hgSteps"></ol>
+      <p class="hg-foot" id="hgFoot"></p>
+      <div class="hg-move" id="hgMove" hidden></div>
+    </div>
+  </div>
+
+  <div id="notice">
+    <div class="notice-card">
+      <img class="notice-map" src="/hud/de_dust2.jpg" alt="" />
+      <div class="notice-body">
+        
+        <div class="notice-bomb">
+          <div class="notice-title">Almost ready to plant</div>
+          <div class="notice-sub">Bomb Defusal on the whole of Dust II, right in your browser</div>
+          <div class="notice-line"></div>
+          <p>It already runs in our builds: the money and the buy menu, the bomb carried to A or B, the sites held and retaken, a match to nine wins. We are tuning the last pieces so it plays as smooth on your screen as it does on ours.</p>
+          <p class="notice-soon">We are on it every day to open it as soon as we can. Join our Discord and you will know the minute it goes live.</p>
+          <div class="notice-acts">
+            <a class="notice-btn notice-btn--discord" href="https://discord.gg/Kzvmxa3JPp" target="_blank" rel="noopener noreferrer">Join Discord</a>
+            <button type="button" class="notice-btn" id="noticeMini">Play Versus</button>
+          </div>
+        </div>
+        <div class="notice-dev">
+        <div class="notice-title">Still in development</div>
+        <div class="notice-sub">Astra Strike — a CS-style shooter that runs in a browser</div>
+        <div class="notice-line"></div>
+        <p>What you are looking at is real, running in your browser. The match itself — five bots on Dust II, the bomb, the
+          rounds — is playable already, but not ready to hand out yet.</p>
+        <p class="notice-soon">Leave the tab open a moment and watch him breathe. The full thing is coming.</p>
+        </div>
+        <p class="notice-fine">A fan project made for the love of the game. Not made by, affiliated with or endorsed by Valve Corporation; Counter-Strike and CS2 are their trademarks.</p>
+        <button id="noticeOk">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate">Rotate your phone to landscape</div>
+
+  
+  <div id="loading">
+    <div class="ls-block">
+      <div class="ls-row">
+        <img class="ls-spin" src="/hud/loading.svg" alt="" />
+        <div id="loadLabel" class="ls-status">Loading</div>
+      </div>
+      <div class="ls-track"><div id="loadBar"></div></div>
+    </div>
+  </div>
+
+  
+  <audio id="music" src="/sounds/game/music_01_mainmenu.m4a" loop preload="none"></audio>
+
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"f080eaa4fc9343188a34b3b771c4dc9d","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
