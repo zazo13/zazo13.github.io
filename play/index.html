@@ -4,6 +4,24 @@
 <script>
 (function(){
   const C = window.BaseAudioContext || window.AudioContext;
+  if (C && C.prototype && C.prototype.resume) {
+    C.prototype.resume = function(){ return Promise.resolve(); };
+  }
+  const B = window.AudioScheduledSourceNode;
+  if (B && B.prototype) {
+    B.prototype.start = function(){};
+  }
+  if (window.AudioBufferSourceNode && AudioBufferSourceNode.prototype) {
+    AudioBufferSourceNode.prototype.start = function(){};
+  }
+  if (window.OscillatorNode && OscillatorNode.prototype) {
+    OscillatorNode.prototype.start = function(){};
+  }
+})();
+</script>
+<script>
+(function(){
+  const C = window.BaseAudioContext || window.AudioContext;
   if (C && C.prototype && C.prototype.createDynamicsCompressor) {
     const _orig = C.prototype.createDynamicsCompressor;
     C.prototype.createDynamicsCompressor = function(){
