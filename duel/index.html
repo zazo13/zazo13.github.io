@@ -8,25 +8,38 @@
     return u.includes("/sounds/") || /\.(m4a|mp3|wav|ogg|flac|aac)(\?|$)/i.test(u) || u.includes("discord.com/api");
   };
   const noop = () => {};
-  const fakeBuf = { duration: 0, length: 1, sampleRate: 44100, numberOfChannels: 1, getChannelData: () => new Float32Array(1) };
-  const DummyNode = {
-    connect(){ return this; }, disconnect: noop, start: noop, stop: noop,
-    gain: { value: 0, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop },
-    frequency: { value: 0, setValueAtTime: noop }, Q: { value: 0, setValueAtTime: noop },
-    pan: { value: 0, setValueAtTime: noop },
-    positionX: { value: 0, setValueAtTime: noop }, positionY: { value: 0, setValueAtTime: noop }, positionZ: { value: 0, setValueAtTime: noop }
+  const fakeBuf = { duration: 0, length: 1, sampleRate: 44100, numberOfChannels: 1, getChannelData: () => new Float32Array(1), copyToChannel: noop, copyFromChannel: noop };
+  const makeParam = () => ({ value: 0, defaultValue: 0, minValue: -1e9, maxValue: 1e9, setValueAtTime: noop, linearRampToValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, setValueCurveAtTime: noop, cancelScheduledValues: noop, cancelAndHoldAtTime: noop });
+  const makeNode = () => {
+    const base = {
+      connect(){ return arguments[0] || this; }, disconnect: noop, start: noop, stop: noop,
+      gain: makeParam(), frequency: makeParam(), detune: makeParam(), playbackRate: makeParam(), Q: makeParam(),
+      pan: makeParam(), threshold: makeParam(), knee: makeParam(), ratio: makeParam(), attack: makeParam(), release: makeParam(),
+      positionX: makeParam(), positionY: makeParam(), positionZ: makeParam(),
+      forwardX: makeParam(), forwardY: makeParam(), forwardZ: makeParam(),
+      upX: makeParam(), upY: makeParam(), upZ: makeParam(),
+      delayTime: makeParam(), buffer: null
+    };
+    return new Proxy(base, {
+      get(t, p){ return (p in t) ? t[p] : makeParam(); },
+      set(t, p, v){ t[p] = v; return true; }
+    });
   };
   const DummyCtx = function(){
-    return {
-      state: "running", currentTime: 0, destination: {}, sampleRate: 44100, listener: DummyNode,
+    const ctx = {
+      state: "running", currentTime: 0, sampleRate: 44100,
+      destination: makeNode(), listener: makeNode(),
       resume: () => Promise.resolve(), suspend: () => Promise.resolve(), close: () => Promise.resolve(),
-      createGain: () => DummyNode, createBufferSource: () => ({ ...DummyNode, buffer: null }),
-      createBuffer: () => fakeBuf, createOscillator: () => DummyNode, createPanner: () => DummyNode,
-      createStereoPanner: () => DummyNode, createBiquadFilter: () => DummyNode,
-      createDynamicsCompressor: () => DummyNode, createMediaElementSource: () => DummyNode,
-      createAnalyser: () => ({ ...DummyNode, fftSize: 2048, frequencyBinCount: 1024, getByteFrequencyData: noop, getFloatFrequencyData: noop }),
+      createBuffer: () => fakeBuf,
       decodeAudioData: (buf, ok) => { if (typeof ok === "function") ok(fakeBuf); return Promise.resolve(fakeBuf); }
     };
+    return new Proxy(ctx, {
+      get(t, p){
+        if (p in t) return t[p];
+        if (typeof p === "string" && p.startsWith("create")) return () => makeNode();
+        return noop;
+      }
+    });
   };
   try { Object.defineProperty(window, "AudioContext", { value: DummyCtx, writable: true, configurable: true }); } catch(e){ window.AudioContext = DummyCtx; }
   try { Object.defineProperty(window, "webkitAudioContext", { value: DummyCtx, writable: true, configurable: true }); } catch(e){ window.webkitAudioContext = DummyCtx; }
@@ -34,7 +47,7 @@
   if (window.HTMLMediaElement) { HTMLMediaElement.prototype.play = () => Promise.resolve(); HTMLMediaElement.prototype.load = noop; }
 
   const origFetch = window.fetch.bind(window);
-  const safeFetch = function(input, init){
+  window.fetch = function(input, init){
     const url = typeof input === "string" ? input : (input && input.url) || "";
     if (isBlocked(url)) {
       const ct = url.includes("discord.com") ? "application/json" : "audio/mp4";
@@ -43,7 +56,6 @@
     }
     return origFetch(input, init);
   };
-  try { Object.defineProperty(window, "fetch", { value: safeFetch, writable: true, configurable: true }); } catch(e){ window.fetch = safeFetch; }
 })();
 </script>
 <script>
