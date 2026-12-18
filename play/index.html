@@ -154,9 +154,19 @@
     if (u.startsWith("/sounds/")) return "/duel" + u;
     return u;
   };
+  const MY_HTTP = "https://astraserver1.onrender.com";
+  const fixApi = (u) => {
+    if (typeof u !== "string") return u;
+    try {
+      const parsed = new URL(u, location.href);
+      if (parsed.pathname.startsWith("/api/")) return MY_HTTP + parsed.pathname + parsed.search;
+    } catch (e) {}
+    return u;
+  };
   const _f = window.fetch;
   window.fetch = async function(u, o){
-    let url = (u instanceof Request) ? fixUrl(u.url) : fixUrl(u);
+    let rawUrl = (u instanceof Request) ? u.url : u;
+    let url = fixApi(fixUrl(rawUrl));
     let req = (u instanceof Request) ? (url !== u.url ? new Request(url, u) : u) : url;
     for (let i = 0; i < 3; i++) {
       const res = await _f.call(this, req, o);
